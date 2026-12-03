@@ -1,0 +1,4 @@
+Coloque aqui o driver JDBC do MySQL (arquivo mysql-connector-j-8.x.x.jar).
+Download: https://dev.mysql.com/downloads/connector/j/  (opcao "Platform Independent")
+ou Maven Central: com.mysql:mysql-connector-j
+Em IDEs (Eclipse/IntelliJ): adicione o .jar ao Build Path / Libraries do projeto.

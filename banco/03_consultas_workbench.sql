@@ -16,11 +16,11 @@ UNION ALL SELECT 'musico_instrumento', COUNT(*) FROM musico_instrumento
 UNION ALL SELECT 'evento',             COUNT(*) FROM evento;
 
 -- 1) Agenda completa: quem toca, onde e quando
-SELECT e.data_evento AS data, e.horario, b.nome AS banda, s.nome AS local,
+SELECT e.data_evento AS data, e.horario, b.nome AS banda, COALESCE(s.nome, e.local) AS local,
        s.cidade, e.status, e.detalhes
 FROM evento e
 JOIN banda b            ON b.codigo = e.banda_codigo
-JOIN estabelecimento s  ON s.codigo = e.estabelecimento_codigo
+LEFT JOIN estabelecimento s ON s.codigo = e.estabelecimento_codigo
 ORDER BY e.data_evento, e.horario;
 
 -- 2) Disponibilidade de uma banda em uma data (altere as duas variáveis)

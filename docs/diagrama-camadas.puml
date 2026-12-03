@@ -1,0 +1,76 @@
+@startuml diagrama-camadas
+title Arquitetura MVC 1.0 - Model (BO, DAO, DTO) e View
+
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+package "View (console)" as View {
+  class Main
+  class MenuPrincipal
+  class MenuCadastros
+  class MenuRelatorios
+  class Console
+  class Selecao
+  class Impressora
+  class Grafico
+}
+
+package "Model" as Model {
+  package "BO - regras de negocio" as BO {
+    class EstabelecimentoBO
+    class BandaBO
+    class MusicoBO
+    class InstrumentoBO
+    class EventoBO
+    class RelatorioBO
+  }
+  package "DAO - acesso a dados (JDBC)" as DAO {
+    class EstabelecimentoDAO
+    class BandaDAO
+    class MusicoDAO
+    class InstrumentoDAO
+    class EventoDAO
+    class RelatorioDAO
+  }
+  package "DTO - dados transportados" as DTO {
+    class Estabelecimento
+    class Banda
+    class Musico
+    class Instrumento
+    class Evento
+    class ItemRelatorio
+    enum TipoInstrumento
+    enum StatusEvento
+  }
+}
+
+package "Apoio" as Apoio {
+  class Conexao
+  class NegocioException
+  class Validacao
+  class SenhaUtil
+  class Datas
+}
+
+database "MySQL\nagenda_bandas" as DB
+
+View --> BO : chama
+BO --> DAO : persiste / consulta
+BO ..> NegocioException : lanca
+BO ..> Validacao
+DAO --> DTO : monta / grava
+BO --> DTO
+View --> DTO : exibe
+DAO --> Conexao
+Conexao --> DB : JDBC
+Estabelecimento ..> SenhaUtil
+Evento ..> Datas
+
+note right of BO
+  EventoBO.agendar():
+  1. carrega a banda com a agenda (BandaBO)
+  2. aplica Estabelecimento.agendarEvento()
+  3. reconfere no banco (EventoDAO.existe)
+  4. grava (EventoDAO.inserir)
+end note
+@enduml

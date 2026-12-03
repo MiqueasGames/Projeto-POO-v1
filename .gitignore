@@ -1,0 +1,6 @@
+out/
+out-tests/
+bin/
+relatorios/
+lib/*.jar
+banco.properties.local

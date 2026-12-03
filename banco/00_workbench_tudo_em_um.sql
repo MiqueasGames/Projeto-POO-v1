@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS estabelecimento (
     endereco    VARCHAR(150) NOT NULL,
     login       VARCHAR(40)  NOT NULL,
     senha_hash  VARCHAR(160) NOT NULL,          -- PBKDF2 com salt; nunca a senha pura
+    telefone    VARCHAR(11)  NULL,
     PRIMARY KEY (codigo),
     UNIQUE KEY uk_estabelecimento_login (login)
 ) ENGINE = InnoDB;
@@ -90,8 +91,12 @@ CREATE TABLE IF NOT EXISTS banda (
     nome             VARCHAR(80) NOT NULL,
     genero_musical   VARCHAR(50) NOT NULL,
     tempo_atividade  INT         NOT NULL DEFAULT 0,   -- em anos
+    telefone         VARCHAR(11)  NULL,                -- só números, com DDD
+    login            VARCHAR(40)  NULL,                -- acesso da própria banda
+    senha_hash       VARCHAR(160) NULL,
     PRIMARY KEY (codigo),
     UNIQUE KEY uk_banda_nome (nome),
+    UNIQUE KEY uk_banda_login (login),
     CONSTRAINT ck_banda_tempo CHECK (tempo_atividade >= 0)
 ) ENGINE = InnoDB;
 
@@ -130,7 +135,8 @@ CREATE TABLE IF NOT EXISTS evento (
     detalhes               VARCHAR(500) NULL,
     status                 VARCHAR(15)  NOT NULL DEFAULT 'AGENDADO',   -- enum StatusEvento
     banda_codigo           INT          NOT NULL,
-    estabelecimento_codigo INT          NOT NULL,
+    estabelecimento_codigo INT          NULL,        -- NULL = show cadastrado pela própria banda
+    local                  VARCHAR(150) NULL,        -- só nos shows da própria banda
     PRIMARY KEY (codigo),
     KEY idx_evento_banda_data (banda_codigo, data_evento),
     KEY idx_evento_data (data_evento),
@@ -226,6 +232,14 @@ INSERT INTO banda (codigo, nome, genero_musical, tempo_atividade) VALUES
 (4, 'Maré Baixa',    'Reggae',           3),
 (5, 'Ponte Velha',   'Indie',            2),
 (6, 'Cinza Azul',    'Rock alternativo', 2);
+
+-- Acesso das bandas de exemplo (senha de todas: 123456)
+UPDATE banda SET login = 'nevoadovale', senha_hash = '65536:ZayrhfI9EI/39X4qlKZA2A==:+2fLbxs/K+oXCS0G6swC3A8KOJrKjd+kSLQMkgfrAaQ=', telefone = '47999000001' WHERE codigo = 1;
+UPDATE banda SET login = 'rioacima', senha_hash = '65536:ZayrhfI9EI/39X4qlKZA2A==:+2fLbxs/K+oXCS0G6swC3A8KOJrKjd+kSLQMkgfrAaQ=', telefone = '47999000002' WHERE codigo = 2;
+UPDATE banda SET login = 'polvoralenta', senha_hash = '65536:ZayrhfI9EI/39X4qlKZA2A==:+2fLbxs/K+oXCS0G6swC3A8KOJrKjd+kSLQMkgfrAaQ=', telefone = '47999000003' WHERE codigo = 3;
+UPDATE banda SET login = 'marebaixa', senha_hash = '65536:ZayrhfI9EI/39X4qlKZA2A==:+2fLbxs/K+oXCS0G6swC3A8KOJrKjd+kSLQMkgfrAaQ=', telefone = '47999000004' WHERE codigo = 4;
+UPDATE banda SET login = 'pontevelha', senha_hash = '65536:ZayrhfI9EI/39X4qlKZA2A==:+2fLbxs/K+oXCS0G6swC3A8KOJrKjd+kSLQMkgfrAaQ=', telefone = '47999000005' WHERE codigo = 5;
+UPDATE banda SET login = 'cinzaazul', senha_hash = '65536:ZayrhfI9EI/39X4qlKZA2A==:+2fLbxs/K+oXCS0G6swC3A8KOJrKjd+kSLQMkgfrAaQ=', telefone = '47999000006' WHERE codigo = 6;
 
 -- ---------------- Banda x Músico ----------------
 -- Carla (1), Rafael (2), Pedro (8), Gustavo (10) e Marina (5) tocam em mais de uma banda.

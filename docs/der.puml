@@ -1,0 +1,66 @@
+@startuml der
+title Agenda de Bandas Autorais - Diagrama Entidade-Relacionamento (MySQL)
+
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+
+entity "estabelecimento" as est {
+  * codigo : INT <<PK>>
+  --
+  * nome : VARCHAR(100)
+  * cidade : VARCHAR(60)
+  * endereco : VARCHAR(150)
+  * login : VARCHAR(40) <<UNIQUE>>
+  * senha_hash : VARCHAR(160)
+}
+
+entity "banda" as banda {
+  * codigo : INT <<PK>>
+  --
+  * nome : VARCHAR(80) <<UNIQUE>>
+  * genero_musical : VARCHAR(50)
+  * tempo_atividade : INT
+}
+
+entity "musico" as musico {
+  * codigo : INT <<PK>>
+  --
+  * nome : VARCHAR(100)
+}
+
+entity "instrumento" as instrumento {
+  * codigo : INT <<PK>>
+  --
+  * nome : VARCHAR(60) <<UNIQUE>>
+  * tipo : VARCHAR(20)
+}
+
+entity "evento" as evento {
+  * codigo : INT <<PK>>
+  --
+  * data_evento : DATE
+  * horario : TIME
+  detalhes : VARCHAR(500)
+  * status : VARCHAR(15)
+  * banda_codigo : INT <<FK>>
+  * estabelecimento_codigo : INT <<FK>>
+}
+
+entity "banda_musico" as bm {
+  * banda_codigo : INT <<PK,FK>>
+  * musico_codigo : INT <<PK,FK>>
+}
+
+entity "musico_instrumento" as mi {
+  * musico_codigo : INT <<PK,FK>>
+  * instrumento_codigo : INT <<PK,FK>>
+}
+
+est      ||--o{ evento : promove
+banda    ||--o{ evento : se apresenta em
+banda    ||--|{ bm     : tem
+musico   ||--o{ bm     : integra
+musico   ||--|{ mi     : toca
+instrumento ||--o{ mi  : e tocado por
+@enduml

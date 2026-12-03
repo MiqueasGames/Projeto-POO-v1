@@ -1,0 +1,105 @@
+@startuml diagrama-classes
+title Agenda de Bandas Autorais - Diagrama de Classes (revisado)
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+
+enum TipoInstrumento {
+  CORDA
+  PERCUSSAO
+  SOPRO
+  TECLADO
+  VOCAL
+  ELETRONICO
+  OUTRO
+}
+
+enum StatusEvento {
+  AGENDADO
+  CANCELADO
+}
+
+class Banda {
+  -codigo: int
+  -nome: String
+  -generoMusical: String
+  -tempoAtividade: int
+  -membros: List<Musico>
+  -agendaEventos: List<Evento>
+  +verificarDisponibilidade(data: LocalDate): boolean
+  +adicionarMembro(musico: Musico): void
+  +removerMembro(musico: Musico): void
+  +listarAgenda(): List<Evento>
+  +adicionarEvento(evento: Evento): void
+}
+
+class Estabelecimento {
+  -codigo: int
+  -nome: String
+  -cidade: String
+  -endereco: String
+  -login: String
+  -senhaHash: String
+  +autenticar(login: String, senha: String): boolean
+  +definirSenha(senhaPlana: String): void
+  +agendarEvento(banda: Banda, data: LocalDate, horario: LocalTime, detalhes: String): Evento
+}
+
+class Musico {
+  -codigo: int
+  -nome: String
+  -instrumentos: List<Instrumento>
+  -bandas: List<Banda>
+  +adicionarInstrumento(instrumento: Instrumento): void
+  +listarInstrumentos(): List<Instrumento>
+  +listarBandas(): List<Banda>
+  +participaDeMaisDeUmaBanda(): boolean
+}
+
+class Instrumento {
+  -codigo: int
+  -nome: String
+  -tipo: TipoInstrumento
+  +getNome(): String
+  +getTipo(): TipoInstrumento
+}
+
+class Evento {
+  -codigo: int
+  -data: LocalDate
+  -horario: LocalTime
+  -detalhes: String
+  -banda: Banda
+  -estabelecimento: Estabelecimento
+  -status: StatusEvento
+  +exibirDetalhes(): String
+  +cancelar(): void
+}
+
+class NegocioException <<exception>> {
+}
+
+Banda "0..*" o-- "1..*" Musico : integra >
+Musico "0..*" -- "1..*" Instrumento : toca >
+Banda "1" -- "0..*" Evento : tem na agenda >
+Estabelecimento "1" -- "0..*" Evento : promove >
+
+Instrumento --> TipoInstrumento
+Evento --> StatusEvento
+Estabelecimento ..> Evento : <<create>>
+Estabelecimento ..> NegocioException : <<throws>>
+
+note bottom of Estabelecimento
+  agendarEvento() só cria o evento se
+  a data for futura e a banda estiver
+  disponivel (verificarDisponibilidade).
+  Senao lanca NegocioException.
+end note
+
+note bottom of Banda
+  Evento CANCELADO libera a data:
+  verificarDisponibilidade() considera
+  apenas eventos AGENDADOS.
+end note
+@enduml
